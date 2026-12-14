@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>民航采购公告复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;font:15px/1.65 "Microsoft YaHei",sans-serif;color:#17354a;font-variant-numeric:tabular-nums}
+main,.wrap{max-width:1100px;margin:auto;padding:0 24px}header{background:#102e42;color:white;padding:26px 0 21px;border-bottom:4px solid #21a797}
+h1,h2,p,h3{margin:0}header p{color:#a3dfd5;letter-spacing:1px;font-size:13px}h1{font-size:30px;font-weight:600;margin:4px 0}h2{font-size:20px;line-height:1.45}h3{font-size:16px}small,footer,.note{color:#526b79;font-size:13px}
+button,select,input{font:inherit;color:inherit;border:1px solid #9aacb9;border-radius:6px;background:white;padding:7px 11px;max-width:100%}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#075f60;color:white;border-color:#075f60}
+nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{margin:20px 0 0}.spread{justify-content:space-between}
+.panel{padding:22px 26px;margin:17px 0;background:white;border:1px solid #dce5e7;border-radius:10px}
+.intro{margin:9px 0 16px;max-width:930px}.s{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:9px 11px;border-bottom:1px solid #e0e8ed}th{background:#eff4f6;white-space:nowrap;font-weight:500;color:#405d70;position:sticky;top:0}td{white-space:nowrap}tr:hover td{background:#f3fbfa}.num{text-align:right}
+strong,a{color:#00746a}.warn{color:#a2461c;font-weight:600}.high{background:#e6f5f1}.result{margin:14px 0 8px;border-left:4px solid #12877b;background:#edf7f4;padding:11px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #deab5a}input[type=range]{accent-color:#00746a;min-width:160px}
+.chart{display:grid;grid-template-columns:130px 1fr 85px 130px;align-items:center;gap:10px;margin:17px 0}
+.rail{background:#edf1f4;height:15px;border-radius:2px}.bar{height:100%;border-radius:2px;background:#6b91a7}.green{background:#098879}
+#tablearea{max-height:475px}#tablearea input{width:98px;padding:4px 6px;font-size:14px;text-align:right}footer{margin:20px 0 32px}
+[hidden]{display:none!important}summary{cursor:pointer;font-weight:600}
+@media(max-width:680px){main,.wrap{padding:0 12px}.panel{padding:15px}h1{font-size:24px}h2{font-size:18px}.chart{grid-template-columns:90px 1fr 62px;gap:6px;font-size:13px}.chart small{grid-column:2/4}button{padding:6px 9px;font-size:14px}td,th{padding:7px}nav{gap:5px}}
+</style></head>
+<body><header><div class="wrap"><h1>民航采购公告结构化与报价复核演示</h1><div>南航采购招标网公开样本　·　2 个项目　·　167 行明细　·　离线对账与边界校验</div></div></header>
+<main>
+<nav><button id="a" aria-pressed="true">北维 · 逐项核价</button><button id="b" aria-pressed="false">河南 · 统一折扣</button></nav>
+<section class="panel" id="first">
+<div class="row spread"><h2>同名零件风险：按品名去重会漏掉 3 个件号</h2><a id="linkA" target="_blank" rel="noopener">查看公告 §1.5 ↗</a></div>
+<p class="intro">沈阳北方飞机维修有限公司　·　CZ2024017929　·　2026-01-15<br>机电类自制件定制服务共 31 行，一年期预估限价合计 <strong>3,300,132.50 元（不含税）</strong>。航材记录同名不代表同件，须以“项目编号 + 件号”定位；若入库时误按品名去重且只保留首行，将漏算 <strong>568,652.15 元（占总限价 17.23%）</strong>。</p>
+<div class="s"><table><thead><tr><th>同名组</th><th>保留的首行件号</th><th>被误删的件号</th><th>原表行号</th><th class="num">漏算限价（元）</th></tr></thead><tbody id="collisions"></tbody></table></div>
+<p class="note" style="margin-top:10px">注：原公告 31 行量价逐行复算完全一致；上表为“误按品名去重”的入库风险测算，并非原公告差错。框架期 1 年，订单下达后 60 个工作日内交货。</p>
+</section>
+<section class="panel" id="strategy">
+<div class="row spread"><h2>首轮人工抽检排程（同名件成组核对）</h2><label class="row">首轮抽核 <strong id="count">5 行</strong><input id="k" type="range" min="1" max="31" value="5" aria-label="复核行数"></label></div>
+<p class="note">程序完成全表 31 行自动校验后，假设人工首轮按等耗时抽检部分行项；条形长度代表该方案覆盖的预估限价比例。</p>
+<div class="chart" id="bars"></div>
+<div class="result" id="action"></div>
+<p class="note">注：成组排程通过 0-1 背包规划保证同名异号零件同时进入首轮对照；按数量或金额直接排序遇并列时按原表行号升序。抽检次序不替代全表最终复核。</p>
+</section>
+<section class="panel" id="second" hidden>
+<div class="row spread"><h2>跨项目规则变化：136 行器具整单填报统一折扣</h2><a id="linkB" target="_blank" rel="noopener">查看公告 §1.5.1 ↗</a></div>
+<p class="intro">南航工程技术分公司河南基地　·　CZ2024017367　·　2025-09-09<br>维修支持器具按三年预估量列示，含税总限价 <strong>450,000.00 元</strong>。原表无独立件号列，改按“项目编号 + 原表序号”定位并保留原单位。正常交货期为下单后 7 天内，紧急需求为 48 小时内。</p>
+<label>统一折扣率　<input id="rate" value="97.59" inputmode="decimal" style="width:100px"> %</label>
+<div class="result" id="rateout"></div>
+<p class="note">注：按公告条款校验 0%–100% 范围，小数点后保留一位，第二位及以后直接舍去（非四舍五入）。此处按三年总限价等比例折算，未计入逐件实际结算舍入。</p>
+</section>
+<section class="panel">
+<div class="row spread"><h2 id="title">模拟报价检查</h2><input id="search" type="search" placeholder="按名称或件号查找" aria-label="搜索清单"></div>
+<div id="tools"><p class="intro">默认填入原公告单价上限，可直接修改任意行单价测试校验效果；点击“制造两处错误”可快速演示漏报与单价超限拦截。</p>
+<div class="row"><button id="bad">制造两处错误</button><button id="reset">恢复上限值</button><button id="errors">只看异常</button></div></div>
+<div class="result" id="message" aria-live="polite"></div>
+<div class="s" id="tablearea"><table><thead id="thead"></thead><tbody id="lines"></tbody></table></div>
+<p class="note" style="margin-top:12px">页面完全离线运行，输入的模拟单价不会上传或落盘。校验范围限于清单条目与报价规则，不涉及供应商资质审核及后续补遗公告。</p>
+</section>
+<footer>数据来源：中国南方航空采购招标网两份历史公开框架公告（币种人民币，不同税口径与合同期已分别标明）。报价异常与抽检均为模拟场景。</footer></main>
+<script id="d" type="application/json">__DATA__</script>
+<script>
+const $=s=>document.getElementById(s), D=JSON.parse($('d').textContent);
+const money=c=>(c/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cell=(tr,s,cls='')=>{const t=tr.insertCell();t.textContent=s;t.className=cls;return t};
+let other=false,only=false,values={};
+$('linkA').href=D.url;$('linkB').href=D.henan.url;
+for(const [n,ids] of Object.entries(D.duplicates)){
+ const [x,y]=ids.map(i=>D.rows[i-1]),tr=$('collisions').insertRow();
+ cell(tr,n);cell(tr,x.pn);cell(tr,y.pn,'warn');cell(tr,ids.join(' / '));cell(tr,money(y.total),'num')
+}
+function plan(){
+ const k=Number($('k').value),v=D.plans[k];$('count').textContent=k+' 行';$('bars').replaceChildren();
+ for(const [key,label] of [['qty','按预估数量'],['total','按预估限价'],['group','同名成组复核']]){
+ const x=v[key],a=document.createElement('div'),b=document.createElement('div'),p=document.createElement('strong'),f=document.createElement('small');
+ a.className='rail';b.className=key==='group'?'bar green':'bar';b.style.width=x.pct+'%';a.appendChild(b);p.textContent=x.pct.toFixed(2)+'%';f.textContent='拆开 '+x.split.length+' 个同名组';
+ $('bars').append(label,a,p,f)}
+ $('action').textContent='成组方案优先抽核第 '+v.group.ids.join('、')+' 行，合计覆盖 '+money(v.group.cents)+' 元。'+(v.total.split.length?'若直接按金额截取，会把“'+v.total.split.join('、')+'”拆开。':'此行数下按金额排序也可保持同名组完整。');
+}
+function rate(){
+ let s=$('rate').value.trim();
+ if(!/^[0-9]+([.][0-9]+)?$/.test(s)||Number(s)>100){$('rateout').textContent='请输入 0 至 100 之间的百分数。';return}
+ let [i,f='']=s.split('.'),v=Number(i)*10+Number(f[0]||0);
+ $('rateout').textContent='按公告规则截断为 '+(v/10).toFixed(1)+'% 计算，对应三年含税总限价的折算金额为 '+money(D.henan.total*v/1000)+' 元（仅供规则演示）。';
+}
+function result(x){
+ let s=values[x.pn].trim();
+ if(!s)return '漏报';if(!/^[0-9]+([.][0-9]{1,2})?$/.test(s))return '格式异常';
+ let n=Math.round(Number(s)*100);return n===0?'零价待核':n>x.cap?'单价超限':'未超限'
+}
+function status(){
+ let list=D.rows.filter(x=>result(x)!=='未超限');
+ $('message').textContent=other?'136 行明细量价复算与公告总限价完全一致。':list.length?'全表共检出 '+list.length+' 项异常：'+list.slice(0,4).map(x=>'第 '+x.row+' 行'+result(x)).join('，')+(list.length>4?'等。':'。'):'31 行均已填报且单价未超上限。';
+}
+function draw(){
+ let labels=['行','名称',other?'单位':'型号 / 件号','预估量','单价上限（元）','总限价（元）'];if(!other)labels.push('模拟单价','结果');
+ $('thead').replaceChildren();const top=$('thead').insertRow();
+ for(const h of labels){const th=document.createElement('th');th.textContent=h;top.appendChild(th)}
+ $('lines').replaceChildren();let query=$('search').value.trim().toUpperCase();
+ for(const x of other?D.henan.rows:D.rows){
+ if(!(x.name+' '+(x.pn||'')).toUpperCase().includes(query))continue;
+ if(!other&&only&&result(x)==='未超限')continue;
+ let tr=$('lines').insertRow();cell(tr,x.row);cell(tr,x.name);cell(tr,x.pn||x.unit);cell(tr,x.qty,'num');cell(tr,money(x.cap),'num');cell(tr,money(x.total),'num');
+ if(!other){
+ const input=document.createElement('input');input.value=values[x.pn];input.setAttribute('aria-label',x.pn+' 模拟单价');input.inputMode='decimal';cell(tr,'').appendChild(input);let msg=cell(tr,'');
+ function update(){values[x.pn]=input.value;msg.textContent=result(x);msg.className=msg.textContent==='未超限'?'':'warn';status()}
+ input.oninput=update;input.onchange=()=>{if(only)draw()};update()
+ }}
+ if(!$('lines').children.length)cell($('lines').insertRow(),'未找到匹配行').colSpan=labels.length;
+ $('errors').textContent=only?'显示全部':'只看异常';status()
+}
+function reset(){for(const r of D.rows)values[r.pn]=(r.cap/100).toFixed(2);only=false;$('search').value='';draw()}
+function change(b){
+ other=b;only=false;$('search').value='';$('a').setAttribute('aria-pressed',String(!b));$('b').setAttribute('aria-pressed',String(b));
+ for(const v of ['first','strategy','tools'])$(v).hidden=b;$('second').hidden=!b;$('title').textContent=b?'器具明细 · 含税':'模拟报价检查 · 不含税';
+ $('search').placeholder=b?'按名称查找':'按名称或件号查找';draw()
+}
+$('a').onclick=()=>change(false);$('b').onclick=()=>change(true);
+$('rate').oninput=rate;$('k').oninput=plan;$('reset').onclick=reset;
+$('bad').onclick=()=>{reset();values['432004031']='';values['8306-01-1400-01']='2011.14';only=true;draw()};
+$('errors').onclick=()=>{only=!only;draw()};$('search').oninput=draw;
+plan();rate();reset();change(false)
+</script></body></html>
